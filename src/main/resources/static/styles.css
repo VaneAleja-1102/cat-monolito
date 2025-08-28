@@ -1,0 +1,64 @@
+body {
+  
+    background-color: red;
+}
+
+
+.container {
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.95);
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    width: 400px;
+}
+
+h1 {
+    margin-bottom: 20px;
+    color: #ff6b6b;
+}
+
+h2 {
+    margin-top: 30px;
+    color: #555;
+}
+
+.card {
+    background-color: #fff8f0;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    min-height: 100px;
+    transition: all 0.5s ease;
+    overflow-y: auto;
+}
+
+#historyContainer {
+    background-color: #ffeeda;
+    max-height: 200px;
+}
+
+button {
+    padding: 12px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    background-color: #ff6b6b;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background-color: #ff3b3b;
+}
+
+/* Animación al mostrar un nuevo dato */
+.show {
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px);}
+    to { opacity: 1; transform: translateY(0);}
+}
