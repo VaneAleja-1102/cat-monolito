@@ -3,24 +3,390 @@
 <head>
     <meta charset="UTF-8">
     <title>Datos curiosos de gatos 🐱</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            width: 400px;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-container {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            width: 350px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+
+        h2 {
+            margin-top: 30px;
+            color: #555;
+        }
+
+        .card {
+            background-color: #fff8f0;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            min-height: 100px;
+            transition: all 0.5s ease;
+            overflow-y: auto;
+        }
+
+        #historyContainer {
+            background-color: #ffeeda;
+            max-height: 200px;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            background-color: #ff6b6b;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+            margin: 5px;
+        }
+
+        button:hover {
+            background-color: #ff3b3b;
+            transform: translateY(-2px);
+        }
+
+        .logout-btn {
+            background-color: #6c757d;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background-color: #5a6268;
+        }
+
+        input {
+            padding: 12px;
+            margin: 10px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            width: 250px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: #ff6b6b;
+            outline: none;
+        }
+
+        .user-info {
+            background-color: #e8f5e8;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .show {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(-10px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+
+        .error {
+            color: #ff3b3b;
+            background-color: #ffe6e6;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .success {
+            color: #28a745;
+            background-color: #d4edda;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .register-link {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 15px;
+            display: block;
+        }
+
+        .register-link:hover {
+            color: #764ba2;
+        }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Datos curiosos de gatos 🐱</h1>
+    <!-- Pantalla de Login -->
+    <div id="loginScreen" class="login-container">
+        <h1>🐱 Bienvenido a Cat Facts</h1>
+        
+        <div id="loginForm">
+            <h2>Iniciar Sesión</h2>
+            <input type="text" id="loginUsername" placeholder="Nombre de usuario" required>
+            <input type="password" id="loginPassword" placeholder="Contraseña" required>
+            <br>
+            <button onclick="login()">Iniciar Sesión</button>
+            <div class="register-link" onclick="showRegister()">¿No tienes cuenta? Regístrate aquí</div>
+        </div>
 
+        <div id="registerForm" class="hidden">
+            <h2>Registrarse</h2>
+            <input type="text" id="registerUsername" placeholder="Nombre de usuario" required>
+            <input type="password" id="registerPassword" placeholder="Contraseña" required>
+            <input type="password" id="confirmPassword" placeholder="Confirmar contraseña" required>
+            <br>
+            <button onclick="register()">Registrarse</button>
+            <div class="register-link" onclick="showLogin()">¿Ya tienes cuenta? Inicia sesión aquí</div>
+        </div>
+
+        <div id="authMessage"></div>
+    </div>
+
+    <!-- Aplicación Principal -->
+    <div id="mainApp" class="container hidden">
+        <div class="user-info">
+            <span>👋 Hola, <strong id="currentUser"></strong></span>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+
+        <h1>Datos curiosos de gatos 🐱</h1>
+        
         <div id="factsContainer" class="card">
             <p>Click en el botón para obtener un dato.</p>
         </div>
-
+        
         <button id="newFactBtn">Obtener un nuevo dato</button>
-
+        
         <h2>Historial de datos 📝</h2>
         <div id="historyContainer" class="card">
             <p>No hay datos aún.</p>
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script>
+        // Sistema de usuarios (simulado con almacenamiento en memoria para este ejemplo)
+        let users = {
+            'admin': 'password123',
+            'usuario1': '123456'
+        };
+        let currentUser = null;
+        let userHistories = {}; // Historial específico por usuario
+
+        // Elementos del DOM
+        const loginScreen = document.getElementById('loginScreen');
+        const mainApp = document.getElementById('mainApp');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const authMessage = document.getElementById('authMessage');
+        const currentUserSpan = document.getElementById('currentUser');
+        
+        // Elementos de la app principal
+        const factsContainer = document.getElementById('factsContainer');
+        const newFactBtn = document.getElementById('newFactBtn');
+        const historyContainer = document.getElementById('historyContainer');
+
+        // Funciones de autenticación
+        function showRegister() {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            clearMessage();
+        }
+
+        function showLogin() {
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            clearMessage();
+        }
+
+        function showMessage(message, isError = false) {
+            authMessage.innerHTML = `<div class="${isError ? 'error' : 'success'}">${message}</div>`;
+        }
+
+        function clearMessage() {
+            authMessage.innerHTML = '';
+        }
+
+        function register() {
+            const username = document.getElementById('registerUsername').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!username || !password) {
+                showMessage('Por favor, completa todos los campos', true);
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showMessage('Las contraseñas no coinciden', true);
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('La contraseña debe tener al menos 6 caracteres', true);
+                return;
+            }
+
+            if (users[username]) {
+                showMessage('Este nombre de usuario ya existe', true);
+                return;
+            }
+
+            users[username] = password;
+            userHistories[username] = [];
+            showMessage('¡Registro exitoso! Ahora puedes iniciar sesión', false);
+            
+            // Limpiar campos
+            document.getElementById('registerUsername').value = '';
+            document.getElementById('registerPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            
+            setTimeout(() => {
+                showLogin();
+            }, 2000);
+        }
+
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                showMessage('Por favor, completa todos los campos', true);
+                return;
+            }
+
+            if (users[username] && users[username] === password) {
+                currentUser = username;
+                currentUserSpan.textContent = username;
+                
+                // Inicializar historial del usuario si no existe
+                if (!userHistories[username]) {
+                    userHistories[username] = [];
+                }
+                
+                loginScreen.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+                loadUserHistory();
+                showMessage('');
+            } else {
+                showMessage('Usuario o contraseña incorrectos', true);
+            }
+
+            // Limpiar campos
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function logout() {
+            currentUser = null;
+            mainApp.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+            showLogin();
+            clearMessage();
+        }
+
+        function loadUserHistory() {
+            const userHistory = userHistories[currentUser] || [];
+            updateHistoryDisplay(userHistory);
+        }
+
+        function updateHistoryDisplay(history) {
+            historyContainer.innerHTML = '';
+            if(history.length === 0){
+                historyContainer.innerHTML = '<p>No hay datos aún.</p>';
+            } else {
+                history.forEach(f => {
+                    const p = document.createElement('p');
+                    p.textContent = `• ${f}`;
+                    historyContainer.appendChild(p);
+                });
+            }
+        }
+
+        // Funcionalidad de datos curiosos (modificada para usuarios)
+        newFactBtn.addEventListener('click', async () => {
+            if (!currentUser) return;
+            
+            try {
+                const res = await fetch('https://catfact.ninja/fact');
+                const data = await res.json();
+                const fact = data.fact;
+
+                // Animación
+                factsContainer.classList.remove('show');
+                void factsContainer.offsetWidth;
+                factsContainer.textContent = fact;
+                factsContainer.classList.add('show');
+
+                // Guardar en historial del usuario actual
+                userHistories[currentUser].unshift(fact);
+                loadUserHistory();
+
+            } catch (err) {
+                factsContainer.textContent = 'Error al obtener el dato 😿';
+            }
+        });
+
+        // Permitir login con Enter
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (!loginForm.classList.contains('hidden')) {
+                    login();
+                } else if (!registerForm.classList.contains('hidden')) {
+                    register();
+                }
+            }
+        });
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mostrar pantalla de login al cargar
+            loginScreen.classList.remove('hidden');
+            mainApp.classList.add('hidden');
+        });
+    </script>
 </body>
 </html>
