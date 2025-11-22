@@ -5,6 +5,9 @@ edition = "2021"
 
 [dependencies]
 axum = "0.7"
+axiom-rs = "0.6"
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+dotenv = "0.15"
+anyhow = "1"
